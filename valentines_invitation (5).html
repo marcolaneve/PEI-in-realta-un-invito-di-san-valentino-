@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💕 Invito di San Valentino</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 50%, #ffecd2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .container {
+            background: white;
+            padding: 50px;
+            border-radius: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+            text-align: center;
+            max-width: 500px;
+            position: relative;
+        }
+
+        h1 {
+            color: #ff4757;
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .heart {
+            font-size: 4em;
+            margin: 20px 0;
+            animation: heartbeat 1.5s infinite;
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            10%, 30% { transform: scale(1.1); }
+            20%, 40% { transform: scale(1); }
+        }
+
+        .message {
+            font-size: 1.3em;
+            color: #333;
+            margin: 20px 0;
+            line-height: 1.6;
+        }
+
+        .buttons {
+            margin-top: 40px;
+            position: relative;
+            height: 400px;
+            width: 100%;
+        }
+
+        button {
+            padding: 15px 40px;
+            font-size: 1.2em;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            position: absolute;
+            min-width: 120px;
+        }
+
+        #yesBtn {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            animation: glow 2s infinite;
+            left: 50%;
+            top: 50%;
+            transform: translate(calc(-50% - 90px), -50%);
+            z-index: 1;
+        }
+
+        @keyframes glow {
+            0%, 100% { box-shadow: 0 5px 15px rgba(245, 87, 108, 0.3); }
+            50% { box-shadow: 0 5px 30px rgba(245, 87, 108, 0.6); }
+        }
+
+        #yesBtn:hover {
+            transform: translate(calc(-50% - 90px), -50%) scale(1.1);
+        }
+
+        #noBtn {
+            background: #95a5a6;
+            color: white;
+            left: 50%;
+            top: 50%;
+            transform: translate(calc(-50% + 90px), -50%);
+            transition: all 0.15s ease-out;
+            z-index: 2;
+        }
+
+        #noBtn:hover {
+            background: #7f8c8d;
+        }
+
+        .confession {
+            display: none;
+            animation: fadeIn 1s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.8); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .firework {
+            position: fixed;
+            pointer-events: none;
+            animation: explode 1s ease-out forwards;
+        }
+
+        @keyframes explode {
+            0% { transform: scale(0); opacity: 1; }
+            100% { transform: scale(2); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="invitation">
+            <h1>💕 San Valentino tra Maestri 💕</h1>
+            <div class="heart">❤️</div>
+            <p class="message">
+                Vuoi essere la mia "Valentina per un giorno"?<br>
+                Passiamo assieme questa giornata speciale! 🌹
+            </p>
+            <div class="buttons">
+                <button id="yesBtn" onclick="sayYes()">Sì! 💕</button>
+                <button id="noBtn">No</button>
+            </div>
+        </div>
+
+        <div id="confession" class="confession">
+            <h1>🎉 Evviva! 🎉</h1>
+            <div class="heart">💖✨💖</div>
+            <p class="message">
+                Sapevo che avresti risposto sì! 😊<br>
+                Ci aspetta un viaggio verso il Giappone a colpi di mochi! 🍡🇯🇵<br><br>
+                ❤️
+            </p>
+        </div>
+    </div>
+
+    <script>
+        const noBtn = document.getElementById('noBtn');
+        const yesBtn = document.getElementById('yesBtn');
+        const container = document.querySelector('.buttons');
+        let attempts = 0;
+        
+        // Posizioni iniziali (relative al centro del container)
+        const noBtnInitialX = 90;
+        const noBtnInitialY = 0;
+        const yesBtnInitialX = -90;
+        const yesBtnInitialY = 0;
+        
+        // Posizioni correnti
+        let noBtnCurrentX = noBtnInitialX;
+        let noBtnCurrentY = noBtnInitialY;
+        let yesBtnCurrentX = yesBtnInitialX;
+        let yesBtnCurrentY = yesBtnInitialY;
+
+        const messages = [
+            "Sei sicuro? 🥺",
+            "Davvero? 💔",
+            "Non fare così... 😢",
+            "Dimmi di sì! 🙏",
+            "Mi spezzi il cuore 💔",
+            "Una possibilità? 🥺",
+            "Ti prego! 😭",
+            "Non essere crudele 💔",
+            "Pensaci! 🤔",
+            "Sono triste... 😞",
+            "Non mollo! ❤️",
+            "Dai dai! 🥰",
+            "Il No non vale! 😤"
+        ];
+
+        function getDistance(x1, y1, x2, y2) {
+            return Math.sqrt(Math.pow(x2 - x1, 2) + Math.pow(y2 - y1, 2));
+        }
+
+        function isWithinBounds(x, y) {
+            const containerRect = container.getBoundingClientRect();
+            const buttonWidth = 140; // Larghezza stimata del bottone
+            const buttonHeight = 55; // Altezza stimata del bottone
+            const padding = 30;
+            
+            // Calcola i limiti basati sul container
+            const halfContainerWidth = containerRect.width / 2;
+            const halfContainerHeight = containerRect.height / 2;
+            
+            const maxX = halfContainerWidth - buttonWidth - padding;
+            const maxY = halfContainerHeight - buttonHeight - padding;
+            const minX = -maxX;
+            const minY = -maxY;
+            
+            return x >= minX && x <= maxX && y >= minY && y <= maxY;
+        }
+
+        noBtn.addEventListener('mouseover', () => {
+            // Calcola le distanze dalla posizione iniziale
+            const noDistance = getDistance(noBtnCurrentX, noBtnCurrentY, noBtnInitialX, noBtnInitialY);
+            const yesDistance = getDistance(yesBtnCurrentX, yesBtnCurrentY, yesBtnInitialX, yesBtnInitialY);
+            
+            // Cambia il testo del bottone No e mantienilo
+            if (attempts < messages.length) {
+                noBtn.textContent = messages[attempts];
+            } else {
+                noBtn.textContent = messages[messages.length - 1];
+            }
+            
+            let randomX, randomY;
+            let isValidPosition = false;
+            let attemptCount = 0;
+            const maxAttempts = 100;
+            
+            // Decidi quale bottone muovere (quello più distante dalla posizione iniziale)
+            if (noDistance >= yesDistance) {
+                // Muovi il bottone No
+                while (!isValidPosition && attemptCount < maxAttempts) {
+                    // Genera posizione casuale nell'area del container
+                    const containerRect = container.getBoundingClientRect();
+                    const maxRange = Math.min(containerRect.width / 2 - 100, containerRect.height / 2 - 100);
+                    
+                    randomX = (Math.random() - 0.5) * maxRange * 2;
+                    randomY = (Math.random() - 0.5) * maxRange * 2;
+                    
+                    // Verifica che sia dentro i limiti e non si sovrapponga al bottone Sì
+                    const distance = getDistance(randomX, randomY, yesBtnCurrentX, yesBtnCurrentY);
+                    
+                    if (isWithinBounds(randomX, randomY) && distance > 120) {
+                        isValidPosition = true;
+                        noBtnCurrentX = randomX;
+                        noBtnCurrentY = randomY;
+                    }
+                    attemptCount++;
+                }
+                
+                if (isValidPosition) {
+                    noBtn.style.transform = `translate(calc(-50% + ${noBtnCurrentX}px), calc(-50% + ${noBtnCurrentY}px))`;
+                }
+                
+            } else {
+                // Muovi il bottone Sì
+                while (!isValidPosition && attemptCount < maxAttempts) {
+                    const containerRect = container.getBoundingClientRect();
+                    const maxRange = Math.min(containerRect.width / 2 - 100, containerRect.height / 2 - 100);
+                    
+                    randomX = (Math.random() - 0.5) * maxRange * 2;
+                    randomY = (Math.random() - 0.5) * maxRange * 2;
+                    
+                    // Verifica che sia dentro i limiti e non si sovrapponga al bottone No
+                    const distance = getDistance(randomX, randomY, noBtnCurrentX, noBtnCurrentY);
+                    
+                    if (isWithinBounds(randomX, randomY) && distance > 120) {
+                        isValidPosition = true;
+                        yesBtnCurrentX = randomX;
+                        yesBtnCurrentY = randomY;
+                    }
+                    attemptCount++;
+                }
+                
+                if (isValidPosition) {
+                    yesBtn.style.transform = `translate(calc(-50% + ${yesBtnCurrentX}px), calc(-50% + ${yesBtnCurrentY}px))`;
+                }
+            }
+            
+            attempts++;
+        });
+
+        function sayYes() {
+            document.getElementById('invitation').style.display = 'none';
+            document.getElementById('confession').style.display = 'block';
+            
+            // Crea fuochi d'artificio
+            for (let i = 0; i < 20; i++) {
+                setTimeout(() => createFirework(), i * 100);
+            }
+        }
+
+        function createFirework() {
+            const firework = document.createElement('div');
+            firework.className = 'firework';
+            firework.textContent = ['❤️', '💕', '💖', '💗', '💝', '🌹', '✨', '🍡'][Math.floor(Math.random() * 8)];
+            firework.style.fontSize = Math.random() * 30 + 20 + 'px';
+            firework.style.left = Math.random() * 100 + '%';
+            firework.style.top = Math.random() * 100 + '%';
+            document.body.appendChild(firework);
+            
+            setTimeout(() => firework.remove(), 1000);
+        }
+    </script>
+</body>
+</html>
